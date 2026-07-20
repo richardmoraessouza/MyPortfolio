@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../../hooks/LanguageContext";
 import { translations } from "../../hooks/translations";
 import ThemeToggle from "../../components/ThemeToggle/ThemeToggle";
@@ -6,34 +6,67 @@ import LanguageToggle from "../../components/LanguageToggle/LanguageToggle";
 import styles from "./Header.module.css";
 import Navegacao from "../../components/Navegacao/Navegacao";
 
+// Dados estáticos fora do componente — não dependem de props/estado,
+// então não precisam ser recriados a cada render (o efeito de "digitação"
+// do nome, por ex., causa ~26 renders seguidos).
+const NAV_HREFS = [
+  { href: "#home", key: "home" },
+  { href: "#sobre_mim", key: "about" },
+  { href: "#tecnologias", key: "technologies" },
+  { href: "#projetos", key: "projects" },
+  { href: "#contatos", key: "contact" },
+];
+
+const DUST_PARTICLES = [
+  { size:3, top:"10%", left:"20%", dur:"5s",   delay:"0s",   tx:"4px",  ty:"-6px", op:0.6, color:"rgba(255,140,40,0.8)"  },
+  { size:2, top:"18%", left:"75%", dur:"6.5s", delay:"1s",   tx:"-3px", ty:"-5px", op:0.5, color:"rgba(255,100,20,0.7)"  },
+  { size:4, top:"72%", left:"14%", dur:"4.5s", delay:"1.5s", tx:"5px",  ty:"4px",  op:0.6, color:"rgba(255,160,60,0.75)" },
+  { size:2, top:"80%", left:"76%", dur:"7s",   delay:"0.5s", tx:"-4px", ty:"3px",  op:0.4, color:"rgba(255,80,10,0.6)"   },
+  { size:5, top:"48%", left:"4%",  dur:"5.5s", delay:"2.2s", tx:"6px",  ty:"-3px", op:0.35,color:"rgba(255,120,30,0.5)"  },
+  { size:2, top:"38%", left:"91%", dur:"4.8s", delay:"1.8s", tx:"-2px", ty:"-6px", op:0.5, color:"rgba(255,180,80,0.7)"  },
+  { size:3, top:"90%", left:"48%", dur:"6s",   delay:"0.3s", tx:"3px",  ty:"5px",  op:0.45,color:"rgba(220,80,0,0.6)"    },
+];
+
+const NOME_COMPLETO = "Richard Moraes Souza";
+const TYPING_SPEED = 100;
+
 function Header() {
   const [nome, setNome] = useState("");
   const { language } = useLanguage();
   const t = translations[language];
-  const nome_completo = "Richard Moraes Souza";
-  const typingSpeed = 100;
   const [modal, setModal] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const scrollTicking = useRef(false);
 
   const abrirModal = () => setModal(prev => !prev);
 
   useEffect(() => {
     let index = 0;
-    const typing = () => {
-      if (index < nome_completo.length) {
-        setNome(nome_completo.slice(0, index + 1));
+    const interval = setInterval(() => {
+      if (index < NOME_COMPLETO.length) {
+        setNome(NOME_COMPLETO.slice(0, index + 1));
         index++;
       } else {
         clearInterval(interval);
       }
-    };
-    const interval = setInterval(typing, typingSpeed);
+    }, TYPING_SPEED);
     return () => clearInterval(interval);
   }, []);
 
+  // Scroll listener "passive" + throttle via requestAnimationFrame:
+  // evita rodar a lógica de scroll dezenas de vezes por frame enquanto
+  // o usuário rola a página (antes rodava sem nenhum controle).
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => {
+      if (!scrollTicking.current) {
+        window.requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 20);
+          scrollTicking.current = false;
+        });
+        scrollTicking.current = true;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -49,15 +82,9 @@ function Header() {
         </div>
 
         <ul className={styles.navLinks}>
-          {[
-            { href: "#home",        label: t.home },
-            { href: "#sobre_mim",   label: t.about },
-            { href: "#tecnologias", label: t.technologies },
-            { href: "#projetos",    label: t.projects },
-            { href: "#contatos",    label: t.contact },
-          ].map(({ href, label }) => (
+          {NAV_HREFS.map(({ href, key }) => (
             <li key={href}>
-              <a href={href} className={styles.navLink}>{label}</a>
+              <a href={href} className={styles.navLink}>{t[key]}</a>
             </li>
           ))}
         </ul>
@@ -122,21 +149,22 @@ function Header() {
           {/* disco de acreção achatado */}
           <div className={styles.discoAcrecao} />
 
-          {/* foto atrás do horizonte */}
+          {/* foto atrás do horizonte — é a imagem LCP da página,
+              então carrega com prioridade alta e sem lazy-load */}
           <div className={styles.centro}>
-            <img src="/image/eu.jpg" alt="Richard Moraes Souza" className={styles.eu} />
+            <img
+              src="/image/eu.jpg"
+              alt="Richard Moraes Souza"
+              className={styles.eu}
+              width={380}
+              height={380}
+              loading="eager"
+              fetchPriority="high"
+            />
           </div>
 
           {/* poeira orbitando */}
-          {[
-            { size:3, top:"10%", left:"20%", dur:"5s",   delay:"0s",   tx:"4px",  ty:"-6px", op:0.6, color:"rgba(255,140,40,0.8)"  },
-            { size:2, top:"18%", left:"75%", dur:"6.5s", delay:"1s",   tx:"-3px", ty:"-5px", op:0.5, color:"rgba(255,100,20,0.7)"  },
-            { size:4, top:"72%", left:"14%", dur:"4.5s", delay:"1.5s", tx:"5px",  ty:"4px",  op:0.6, color:"rgba(255,160,60,0.75)" },
-            { size:2, top:"80%", left:"76%", dur:"7s",   delay:"0.5s", tx:"-4px", ty:"3px",  op:0.4, color:"rgba(255,80,10,0.6)"   },
-            { size:5, top:"48%", left:"4%",  dur:"5.5s", delay:"2.2s", tx:"6px",  ty:"-3px", op:0.35,color:"rgba(255,120,30,0.5)"  },
-            { size:2, top:"38%", left:"91%", dur:"4.8s", delay:"1.8s", tx:"-2px", ty:"-6px", op:0.5, color:"rgba(255,180,80,0.7)"  },
-            { size:3, top:"90%", left:"48%", dur:"6s",   delay:"0.3s", tx:"3px",  ty:"5px",  op:0.45,color:"rgba(220,80,0,0.6)"    },
-          ].map((p, i) => (
+          {DUST_PARTICLES.map((p, i) => (
             <div key={i} className={styles.particula} style={{
               width: p.size, height: p.size,
               top: p.top, left: p.left,

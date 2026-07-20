@@ -4,6 +4,9 @@
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
+  /* Isola layout/paint do resto da página — evita que o navegador
+     precise recalcular o layout inteiro a cada frame de animação */
+  contain: layout paint;
 }
 
 /* ══════════════════════════════
@@ -16,7 +19,9 @@
   opacity: var(--bo, 0.4);
   animation: twinkle infinite ease-in-out;
   will-change: opacity, transform;
-  transition: background-color 0.5s ease, box-shadow 0.5s ease;
+  /* Removida a transition de box-shadow: ela forçava repaint caro em
+     centenas de elementos simultaneamente a cada troca de tema */
+  transition: background-color 0.5s ease;
 }
 
 .starGlow {
@@ -154,12 +159,30 @@
 }
 
 /* ══════════════════════════════
+   ACESSIBILIDADE — respeita o SO
+   (fallback caso o JS não pegue a
+   preferência a tempo)
+══════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    animation: none;
+  }
+  .meteor {
+    display: none;
+  }
+}
+
+.reducedMotion .star {
+  animation: none;
+}
+
+/* ══════════════════════════════
    OTIMIZAÇÕES MOBILE
 ══════════════════════════════ */
 @media (max-width: 768px) {
   .star {
     will-change: opacity;
-    transition: background-color 0.5s ease;
+    transition: none;
   }
 
   .starGlow {

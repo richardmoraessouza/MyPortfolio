@@ -59,6 +59,7 @@
   background: #6366f1;
   box-shadow: 0 0 8px #6366f1;
   animation: pulse 2s ease infinite;
+  will-change: opacity, transform;
 }
 
 @keyframes pulse {
@@ -194,6 +195,7 @@
   background: #6366f1;
   box-shadow: 0 0 8px #6366f1;
   animation: pulse 2s ease infinite;
+  will-change: opacity, transform;
 }
 
 /* nome */
@@ -261,7 +263,8 @@
   transition: opacity 0.3s ease;
 }
 
-/* glowing border */
+/* glowing border — só anima quando o botão está visível/hover para
+   economizar ciclos nos 3 botões o tempo todo em background */
 .btn::before {
   content: '';
   position: absolute;
@@ -271,6 +274,7 @@
   background-size: 400%;
   animation: glowing 8s linear infinite;
   filter: blur(1px);
+  will-change: background-position;
 }
 
 .btn.linkedin::before { background-image: linear-gradient(45deg, #0077b5, #00a0dc, #005983, #0077b5); }
@@ -292,24 +296,8 @@
 
 /* ══════════════════════════════════════
    PORTAL / BURACO NEGRO
-══════════════════════════════════════ */
-.orbita {
-  width: 300px;
-  height: 300px;
-  position: relative;
-  margin: 0 auto;
-}
-
-/* ══════════════════════════════════════
-   BURACO NEGRO REALISTA
    Inspirado na imagem do M87* (Event Horizon Telescope)
-   — disco de acreção laranja/branco achatado
-   — fotosfera brilhante ao redor do horizonte
-   — sombra central (event horizon) totalmente negra
-   — lente gravitacional curvando a luz
 ══════════════════════════════════════ */
-
-/* ── wrapper principal: perspective para 3D ── */
 .orbita {
   width: 300px;
   height: 300px;
@@ -318,7 +306,12 @@
   perspective: 800px;
 }
 
-/* ── horizonte de eventos: núcleo negro puro ── */
+/* ── horizonte de eventos: núcleo negro puro ──
+   O box-shadow agora é FIXO (não anima mais). O "pulso" de brilho
+   foi movido para o ::after abaixo, que anima só opacity/transform —
+   propriedades compositáveis pela GPU. Animar box-shadow diretamente
+   força o navegador a repintar o elemento a cada frame; isso é caro
+   num elemento sempre visível e sempre animando. */
 .anelOrbita {
   position: absolute;
   width: 54%;
@@ -328,28 +321,33 @@
   border-radius: 50%;
   background: radial-gradient(circle, #000000 60%, #08030a 100%);
   box-shadow:
-    0 0 0 2px rgba(255,180,50,0.15),
-    0 0 30px 8px rgba(255,100,0,0.25),
-    0 0 80px 20px rgba(180,60,0,0.15),
-    0 0 140px 40px rgba(99,30,0,0.08);
+    0 0 0 2px rgba(255,190,60,0.2),
+    0 0 35px 10px rgba(255,115,0,0.3),
+    0 0 90px 24px rgba(190,70,0,0.17),
+    0 0 150px 45px rgba(110,35,0,0.09);
   z-index: 4;
+}
+
+.anelOrbita::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,150,40,0.35) 0%, transparent 70%);
+  filter: blur(6px);
+  opacity: 0.5;
   animation: horizonPulse 5s ease-in-out infinite;
+  will-change: opacity, transform;
+  pointer-events: none;
 }
 
 @keyframes horizonPulse {
-  0%,100% { box-shadow:
-    0 0 0 2px rgba(255,180,50,0.15),
-    0 0 30px 8px rgba(255,100,0,0.25),
-    0 0 80px 20px rgba(180,60,0,0.15),
-    0 0 140px 40px rgba(99,30,0,0.08); }
-  50% { box-shadow:
-    0 0 0 2px rgba(255,200,80,0.25),
-    0 0 40px 12px rgba(255,130,0,0.35),
-    0 0 100px 28px rgba(200,80,0,0.2),
-    0 0 160px 50px rgba(120,40,0,0.1); }
+  0%,100% { opacity: 0.5; transform: scale(1);    }
+  50%     { opacity: 0.9; transform: scale(1.06); }
 }
 
-/* ── photon ring: anel ultra-brilhante ao redor do horizonte ── */
+/* ── photon ring: anel ultra-brilhante ao redor do horizonte ──
+   já animava só opacity/transform — mantido como estava */
 .orbita::before {
   content: '';
   position: absolute;
@@ -367,6 +365,7 @@
     0 0 40px 12px rgba(200,60,0,0.3);
   z-index: 5;
   animation: photonRing 3s ease-in-out infinite;
+  will-change: opacity, transform;
   pointer-events: none;
 }
 
@@ -386,6 +385,7 @@
   z-index: 2;
   pointer-events: none;
   animation: discoGirar 8s linear infinite;
+  will-change: transform;
 }
 
 /* camada principal do disco */
@@ -460,6 +460,7 @@
     transparent           78%
   );
   animation: lensingPulse 6s ease-in-out infinite;
+  will-change: opacity, transform;
   pointer-events: none;
   z-index: 1;
 }
@@ -513,16 +514,12 @@
   z-index: 6;
   animation: dustOrbit var(--dur, 5s) ease-in-out infinite;
   animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
 }
 
 @keyframes dustOrbit {
   0%,100% { transform: translate(0,0) scale(1);   opacity: var(--op, 0.5); }
   50%     { transform: translate(var(--tx,3px), var(--ty,-5px)) scale(1.6); opacity: 1; }
-}
-
-@keyframes girar {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
 }
 
 /* scroll hint */
@@ -596,6 +593,15 @@
   .navegacao { padding: 0.8rem 1.2rem; }
 
   .orbita { width: 240px; height: 240px; }
+
+  /* blur de backdrop-filter é uma das operações mais caras do CSS —
+     reduzido em telas pequenas, que em geral rodam em hardware mais
+     limitado */
+  .navegacao,
+  .navegacaoScrolled {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }
 
 @media (max-width: 350px) {

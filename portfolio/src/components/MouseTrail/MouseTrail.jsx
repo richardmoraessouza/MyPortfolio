@@ -5,13 +5,16 @@ const MouseTrail = () => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-
-    if (window.innerWidth < 600) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.innerWidth < 900 || prefersReducedMotion) {
       return;
     }
 
     const c = canvasRef.current;
+    if (!c) return;
+
     const ctx = c.getContext('2d');
+    if (!ctx) return;
 
     let WIDTH  = c.width  = window.innerWidth;
     let HEIGHT = c.height = window.innerHeight;
@@ -84,9 +87,10 @@ const MouseTrail = () => {
       }
     }
 
-    const PARTICLE_COUNT = 450;
+    const PARTICLE_COUNT = 220;
     const particles = Array.from({ length: PARTICLE_COUNT }, () => new Particle());
     let idx = 0;
+    let frameCount = 0;
 
     let tx = WIDTH  / 2;
     let ty = HEIGHT / 2;
@@ -130,17 +134,30 @@ const MouseTrail = () => {
         if (temp.y > HEIGHT) { temp.y = HEIGHT;  temp.vy *= -1; }
         if (temp.y < 0)      { temp.y = 0;       temp.vy *= -1; }
 
-        spawn(temp);
+        if (frameCount % 2 === 0) {
+          spawn(temp);
+        }
       }
 
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         particles[i].update();
         particles[i].render(ctx);
       }
+
+      frameCount += 1;
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animId);
+      } else {
+        animId = requestAnimationFrame(loop);
+      }
     };
 
     requestAnimationFrame(loop);
     document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     const onResize = () => {
       WIDTH  = c.width  = window.innerWidth;
@@ -151,6 +168,7 @@ const MouseTrail = () => {
     return () => {
       cancelAnimationFrame(animId);
       document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('resize', onResize);
     };
   }, []);

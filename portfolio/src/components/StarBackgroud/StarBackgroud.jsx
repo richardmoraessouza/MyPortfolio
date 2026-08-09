@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import styles from './StarBackgroud.module.css';
 import { useTheme } from '../../hooks/ThemeContext';
 
-const MAX_STARS_DESKTOP = 400;
-const MAX_STARS_MOBILE = 90;
+const MAX_STARS_DESKTOP = 260;
+const MAX_STARS_MOBILE = 70;
 
 function generateStars(width, height, isMobile) {
   const divisor = isMobile ? 18000 : 6500;

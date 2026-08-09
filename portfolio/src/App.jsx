@@ -7,15 +7,15 @@ import Git from "./page/Tecnologias/git.json";
 import { ThemeProvider } from "./hooks/ThemeContext.jsx";
 import { LanguageProvider } from "./hooks/LanguageContext.jsx";
 import { lazy, Suspense, useMemo, useState, useEffect } from "react";
-import Footer from "./page/Footer/Footer.jsx";
-import Sobre_mim from "./page/Sobre_mim/Sobre_mim.jsx";
-import Projetos from "./page/Projetos/Projetos.jsx";
 import Header from "./page/Header/Header.jsx";
-import Tecnologias from "./page/Tecnologias/Tecnologias.jsx";
 import { StarBackground } from "./components/StarBackgroud/StarBackgroud.jsx";
 import Painel from "./components/Painel/Painel.jsx";
 
 const MouseTrail = lazy(() => import("./components/MouseTrail/MouseTrail.jsx"));
+const SobreMimSection = lazy(() => import("./page/Sobre_mim/Sobre_mim.jsx"));
+const TecnologiasSection = lazy(() => import("./page/Tecnologias/Tecnologias.jsx"));
+const ProjetosSection = lazy(() => import("./page/Projetos/Projetos.jsx"));
+const FooterSection = lazy(() => import("./page/Footer/Footer.jsx"));
 
 function App() {
   const isDesktop = useMemo(() => {
@@ -72,12 +72,20 @@ function App() {
           <Painel section={currentSection} />
           <div className="container mx-auto px-4 py-8">
             <main>
-              <Sobre_mim />
-              <Tecnologias front={Front} back={Back} git={Git} />
-              <Projetos projeto={Projeto} />
+              <Suspense fallback={null}>
+                <SobreMimSection />
+              </Suspense>
+              <Suspense fallback={null}>
+                <TecnologiasSection front={Front} back={Back} git={Git} />
+              </Suspense>
+              <Suspense fallback={null}>
+                <ProjetosSection projeto={Projeto} />
+              </Suspense>
             </main>
           </div>
-          <Footer />
+          <Suspense fallback={null}>
+            <FooterSection />
+          </Suspense>
         </>
       </LanguageProvider>
     </ThemeProvider>

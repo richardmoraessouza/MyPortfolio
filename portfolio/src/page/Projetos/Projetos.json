@@ -7,14 +7,15 @@
     "site": "https://serginhoesteticar.netlify.app/",
     "repositorio": "https://github.com/richardmoraessouza/SerginhoestetiCar?tab=readme-ov-file"
   },
-   {
-    "imagem": "PersonIA.png",
-    "alt": " site PersonIA",
-    "titulo": "PersonIA",
-    "tecnologias": ["devicon-html5-plain colored", "devicon-css3-plain colored", "devicon-javascript-plain colored", "devicon-typescript-plain", "devicon-react-original colored", "devicon-tailwindcss-plain colored", "devicon-nodejs-plain colored", "devicon-postgresql-plain colored", "devicon-express-original colored" ],
-    "site": "https://personia.netlify.app/",
+  {
+  "imagem": "Eikon.png",
+  "alt": "site Eikon IA",
+  "titulo": "Eikon IA",
+  "descricao": "Eikon IA — aplicação full-stack com Next.js, React, Tailwind CSS, Node.js e PostgreSQL.",
+    "tecnologias": ["devicon-html5-plain colored", "devicon-css3-plain colored", "devicon-javascript-plain colored", "devicon-typescript-plain", "devicon-react-original colored", "devicon-tailwindcss-plain colored", "devicon-nextjs-original colored", "devicon-nodejs-plain colored", "devicon-postgresql-plain colored", "devicon-express-original colored" ],
+    "site": "https://eikonai.netlify.app/",
     "repositorioApi": "https://github.com/richardmoraessouza/api-personia",
-    "repositorio": "https://github.com/richardmoraessouza/PersonIA",
+    "repositorio": "https://github.com/richardmoraessouza/Eikon.ai",
     "api": "https://api-personia.onrender.com"
   },
   {

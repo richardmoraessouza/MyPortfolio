@@ -16,6 +16,7 @@ function Projetos({ projeto }) {
     const k = normalizeKey(projectTitle);
     switch (k) {
       case "serginhoesteticar":  return t.serginhoEstetiCar;
+    case "eikonia":            return t.EikonIA;
       case "calculadora":        return t.calculator;
       case "quiz":               return t.quiz;
       case "projetoweb1":        return t.projectWeb1;

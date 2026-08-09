@@ -133,6 +133,12 @@ export const translations = {
         "Plataforma Full Stack para criação e interação com personagens virtuais personalizados. O usuário define personalidade, aparência e regras de comportamento — e conversa com o personagem via chat alimentado pela API Gemini. Back-end em Node.js, Express e PostgreSQL com JWT; front-end em React 19, TypeScript e Tailwind. Inclui sistema social completo com seguidores, likes e favoritos.",
       apiUrl: "https://api-personia.onrender.com"
     },
+    EikonIA: {
+      title: "Eikon IA",
+      description:
+        "Eikon IA — Personagens conversacionais ultra‑realistas que transformam experiências digitais. Como funciona? Processamento em tempo real; respostas contextualizadas pela personalidade do personagem; coerência em sessões longas. Privacidade e segurança: dados criptografados, transporte via SSL/HTTPS e nenhuma comercialização sem consentimento. Comunidade e criação: crie, compartilhe e explore personagens customizados para RPGs, assistentes ou experiências criativas. Tecnologias: Next.js, React, TypeScript, Tailwind CSS, Node.js, Express, PostgreSQL, Docker e integração com LLMs (ex.: Gemini).",
+      apiUrl: "https://api-personia.onrender.com"
+    },
     portfolioBackend: {
       title: "IA Portfolio — Backend Inteligente",
       description:
@@ -273,6 +279,12 @@ export const translations = {
       title: "PersonIA",
       description:
         "Full Stack platform for creating and interacting with custom virtual characters. Users define personality, appearance and behavior rules — then chat with the character via a Gemini API-powered interface. Back-end in Node.js, Express and PostgreSQL with JWT; front-end in React 19, TypeScript and Tailwind. Includes a complete social layer with followers, likes and favorites.",
+      apiUrl: "https://api-personia.onrender.com"
+    },
+    EikonIA: {
+      title: "Eikon IA",
+      description:
+        "Eikon IA — Ultra‑real conversational characters that transform digital experiences. How it works: real-time processing; responses shaped by each character's personality and context; sustained coherence during long sessions. Privacy & security: encrypted storage, SSL/HTTPS transport and no commercial sharing without consent. Community & creation: build, share and explore custom characters for RPGs, assistants or creative experiences. Tech stack: Next.js, React, TypeScript, Tailwind CSS, Node.js, Express, PostgreSQL, Docker and LLM integration (e.g. Gemini).",
       apiUrl: "https://api-personia.onrender.com"
     },
     portfolioBackend: {
